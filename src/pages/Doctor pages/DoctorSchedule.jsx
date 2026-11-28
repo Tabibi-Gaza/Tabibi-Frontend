@@ -187,7 +187,7 @@ const DoctorSchedule = () => {
               startTime: iv.from + ':00',
               endTime: iv.to + ':00',
               isActive: true,
-              slotDurationMinutes: 20
+              slotDurationMinutes: Number(day.slotDuration) || 20
             });
           });
         } else {
@@ -197,7 +197,7 @@ const DoctorSchedule = () => {
             startTime: iv.from + ':00',
             endTime: iv.to + ':00',
             isActive: false,
-            slotDurationMinutes: 20
+            slotDurationMinutes: Number(day.slotDuration) || 20
           });
         }
       });
@@ -293,6 +293,21 @@ const DoctorSchedule = () => {
                           >
                             + {t('doctorSchedule.addInterval')}
                           </button>
+                          <div className="flex items-center gap-2 justify-between sm:justify-end w-full sm:w-auto">
+                            <span className="text-xs font-bold text-gray-500 dark:text-gray-400">{t('doctorSchedule.slotDurationLabel')}</span>
+                            <select
+                              value={day.slotDuration}
+                              onChange={(e) => setSchedule(prev => ({
+                                ...prev,
+                                [d.key]: { ...prev[d.key], slotDuration: Number(e.target.value) }
+                              }))}
+                              className="h-9 px-2 bg-[#EBF3F5] dark:bg-gray-800/60 border border-[#C3C6D6] dark:border-gray-700/70 rounded-xl text-xs font-bold text-[#0B1C30] dark:text-white focus:outline-hidden focus:border-[#138C9F] cursor-pointer"
+                            >
+                              {[10, 15, 20, 30, 45, 60].map(m => (
+                                <option key={m} value={m}>{m} {t('doctorSchedule.minutes')}</option>
+                              ))}
+                            </select>
+                          </div>
                         </>
                       ) : (
                         <div className="text-center sm:text-right py-1">

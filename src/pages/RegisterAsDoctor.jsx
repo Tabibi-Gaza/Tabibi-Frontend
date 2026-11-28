@@ -21,7 +21,6 @@ const RegisterAsDoctor = () => {
         bio: '',
         idCard: null,
         cv: null,
-        additionalNotes: '',
         hasSecretary: false,
         secretaryEmail: ''
     });
@@ -59,13 +58,11 @@ const RegisterAsDoctor = () => {
         docsSection: "Profile & documents",
         bio: "Professional bio",
         bioPh: "Write a short summary of your career...",
+        bioRequired: "Professional bio is required",
         idUpload: "ID attachment",
-        idUploadHint: "Click to upload the ID image",
+        idUploadHint: "Click to upload an image, PDF or Word file",
         cvUpload: "CV attachment",
-        cvUploadHint: "Click to upload the PDF file",
-        extrasSection: "Extras",
-        notes: "Additional notes",
-        notesPh: "Any other information you'd like to share...",
+        cvUploadHint: "Click to upload an image, PDF or Word file",
         submitting: "Submitting...",
         submit: "Submit application",
         back: "Back",
@@ -82,6 +79,7 @@ const RegisterAsDoctor = () => {
         errSpec: "Please select a specialty",
         errYears: "Please enter years of experience",
         errFee: "Please enter the consultation fee",
+        errBio: "Please write your professional bio",
         errId: "Please upload the ID image",
         errCv: "Please upload the CV",
         okMsg: "Application submitted successfully! It will be reviewed within 48 hours.",
@@ -105,13 +103,11 @@ const RegisterAsDoctor = () => {
         docsSection: "التعريف والوثائق",
         bio: "نبذة مهنية",
         bioPh: "اكتب نبذة مختصرة عن مسيرتك المهنية...",
+        bioRequired: "يرجى كتابة النبذة المهنية",
         idUpload: "إرفاق الهوية",
-        idUploadHint: "انقر لرفع صورة الهوية",
+        idUploadHint: "انقر لرفع صورة أو PDF أو ملف Word",
         cvUpload: "إرفاق السيرة الذاتية",
-        cvUploadHint: "انقر لرفع ملف PDF",
-        extrasSection: "إضافات",
-        notes: "ملاحظات إضافية",
-        notesPh: "أي معلومات أخرى ترغب بمشاركتها...",
+        cvUploadHint: "انقر لرفع صورة أو PDF أو ملف Word",
         submitting: "جاري الإرسال...",
         submit: "إرسال طلب الانضمام",
         back: "السابق",
@@ -128,6 +124,7 @@ const RegisterAsDoctor = () => {
         errSpec: "يرجى اختيار التخصص",
         errYears: "يرجى إدخال سنوات الخبرة",
         errFee: "يرجى إدخال سعر الكشفية",
+        errBio: "يرجى كتابة النبذة المهنية",
         errId: "يرجى رفع صورة الهوية",
         errCv: "يرجى رفع السيرة الذاتية",
         okMsg: "تم إرسال طلب الانضمام بنجاح! سيتم مراجعة طلبك خلال 48 ساعة.",
@@ -155,6 +152,7 @@ const RegisterAsDoctor = () => {
         if (!formData.specializationId) { toast.error(L.errSpec); return; }
         if (!formData.experienceYears) { toast.error(L.errYears); return; }
         if (!formData.consultationFee || Number(formData.consultationFee) <= 0) { toast.error(L.errFee); return; }
+        if (!formData.bio || !formData.bio.trim()) { toast.error(L.errBio); return; }
         if (!formData.idCard) { toast.error(L.errId); return; }
         if (!formData.cv) { toast.error(L.errCv); return; }
 
@@ -169,7 +167,6 @@ const RegisterAsDoctor = () => {
             fd.append('ClinicAddress', formData.clinicAddress);
             fd.append('DetailedAddress', formData.detailedAddress || '');
             fd.append('Bio', formData.bio);
-            fd.append('Notes', formData.additionalNotes);
             fd.append('IdDocument', formData.idCard);
             fd.append('CvFile', formData.cv);
             if (formData.hasSecretary && formData.secretaryEmail) {
@@ -185,7 +182,7 @@ const RegisterAsDoctor = () => {
                 setFormData({
                     clinicName: '', clinicAddress: '', detailedAddress: '',
                     licenseNumber: '', specializationId: '', experienceYears: '',
-                    consultationFee: '', bio: '', idCard: null, cv: null, additionalNotes: '',
+                    consultationFee: '', bio: '', idCard: null, cv: null,
                     hasSecretary: false, secretaryEmail: ''
                 });
             } else {
@@ -354,12 +351,13 @@ const RegisterAsDoctor = () => {
                         </div>
                         <div className="space-y-4">
                             <div>
-                                <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 mb-2">{L.bio}</label>
+                                <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 mb-2">{L.bio} *</label>
                                 <textarea
                                     name="bio"
                                     value={formData.bio}
                                     onChange={handleChange}
                                     placeholder={L.bioPh}
+                                    required
                                     className="w-full h-28 p-4 border border-[#bcd3ee] dark:border-gray-600 rounded-xl text-sm outline-none focus:border-[#118fa6] resize-none bg-white dark:bg-gray-700 dark:text-white"
                                 />
                             </div>
@@ -370,7 +368,7 @@ const RegisterAsDoctor = () => {
                                     <div className="border border-dashed border-[#bcd3ee] rounded-xl p-4 bg-slate-50 dark:bg-gray-900/40 text-center relative hover:bg-slate-50 dark:bg-gray-900 cursor-pointer dark:hover:bg-gray-800">
                                         <input
                                             type="file"
-                                            accept="image/*"
+                                            accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                                             required
                                             onChange={(e) => handleFileChange(e, 'idCard')}
                                             className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -390,7 +388,7 @@ const RegisterAsDoctor = () => {
                                     <div className="border border-dashed border-[#bcd3ee] rounded-xl p-4 bg-slate-50 dark:bg-gray-900/40 text-center relative hover:bg-slate-50 dark:bg-gray-900 cursor-pointer dark:hover:bg-gray-800">
                                         <input
                                             type="file"
-                                            accept=".pdf,application/pdf"
+                                            accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                                             required
                                             onChange={(e) => handleFileChange(e, 'cv')}
                                             className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -404,29 +402,6 @@ const RegisterAsDoctor = () => {
                                         {formData.cv && <p className="mt-1 text-[11px] text-emerald-600 font-bold">✓ {formData.cv.name}</p>}
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* القسم 5: إضافات */}
-                    <div className="bg-white dark:bg-gray-800 border border-[#cfd9e8] rounded-2xl p-6 shadow-xs">
-                        <div className="flex items-center gap-2 mb-4 text-[#118fa6]">
-                            <svg className="w-5 h-5 stroke-[2.2] fill-none" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <h3 className="text-base font-extrabold">{L.extrasSection}</h3>
-                        </div>
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 dark:text-gray-400 mb-2">{L.notes}</label>
-                                <input
-                                    type="text"
-                                    name="additionalNotes"
-                                    value={formData.additionalNotes}
-                                    onChange={handleChange}
-                                    placeholder={L.notesPh}
-                                    className="w-full h-14 px-4 border border-[#bcd3ee] dark:border-gray-600 rounded-xl text-sm outline-none focus:border-[#118fa6] bg-white dark:bg-gray-700 dark:text-white"
-                                />
                             </div>
                         </div>
                     </div>

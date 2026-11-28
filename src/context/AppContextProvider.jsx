@@ -80,6 +80,7 @@ const AppContextProvider = (props) => {
         dob: "",
         experienceYears: "",
         specialization: "",
+        specializationId: "",
         image: "",
         signatureUrl: ""
     });
@@ -187,10 +188,11 @@ const AppContextProvider = (props) => {
                     lastname: d.fullName?.split(" ").slice(1).join(" ") || "",
                     email: d.email || "",
                     phone: d.phoneNumber || "",
-                    gender: d.gender || "",
+                    gender: mapBackendGender(d.gender),
                     dob: d.dateOfBirth || "",
                     experienceYears: d.yearsOfExperience || "",
                     specialization: d.specialization || "",
+                    specializationId: d.specializationId || "",
                     image: resolveImageUrl(d.profileImageUrl) || "",
                     clinicName: d.clinicName || "",
                     clinicAddress: d.clinicAddress || "",

@@ -1187,6 +1187,7 @@
     "ruleSpecial": "رمز خاص واحد على الأقل"
   },
   "doctorSchedule": {
+    "slotDurationLabel": "مدة الموعد",
     "title": "إدارة ساعات العمل",
     "scheduleDays": "جدولة الأيام",
     "saturday": "السبت",

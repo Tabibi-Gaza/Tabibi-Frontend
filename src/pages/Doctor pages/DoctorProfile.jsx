@@ -3,6 +3,7 @@ import { AppContext } from '../../context/AppContext';
 import { assets } from '../../assets/assets_frontend/assets';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import axiosInstance from '../../api/axiosInstance';
 
 const PALESTINE_LOCATIONS = [
   "مدينة غزة",
@@ -36,6 +37,7 @@ const DoctorProfile = () => {
     const [signatureImage, setSignatureImage] = useState(null);
     const [showSignaturePreview, setShowSignaturePreview] = useState(false);
     const [signatureDrawn, setSignatureDrawn] = useState(false);
+    const [specializations, setSpecializations] = useState([]);
     const fileInputRef = useRef(null);
     const locationDropdownRef = useRef(null);
     const signatureCanvasRef = useRef(null);
@@ -51,6 +53,7 @@ const DoctorProfile = () => {
         dob: '',
         experienceYears: '',
         specialization: '',
+        specializationId: '',
         clinicName: '',
         clinicAddress: '',
         detailedAddress: '',
@@ -70,6 +73,7 @@ const DoctorProfile = () => {
             dob: doctorData?.dob || '',
             experienceYears: doctorData?.experienceYears || '',
             specialization: doctorData?.specialization || '',
+            specializationId: doctorData?.specializationId || '',
             clinicName: doctorData?.clinicName || '',
             clinicAddress: doctorData?.clinicAddress || '',
             detailedAddress: doctorData?.detailedAddress || '',
@@ -91,6 +95,21 @@ const DoctorProfile = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // تحميل قائمة تخصصات المنصة (التي يضيفها الأدمن) لاختيار التخصص من قائمة
+    useEffect(() => {
+        const fetchSpecializations = async () => {
+            try {
+                const { data } = await axiosInstance.get('/specializations/lookup');
+                if (data.succeeded && data.data) {
+                    setSpecializations(data.data);
+                }
+            } catch (error) {
+                // القائمة اختيارية للعرض؛ الحفظ لا يعتمد عليها
+            }
+        };
+        fetchSpecializations();
+    }, []);
+
     // دالة حفظ البيانات وإرسالها لملف الطبيب
     const updateProfileData = async (e) => {
         e.preventDefault(); 
@@ -110,6 +129,9 @@ const DoctorProfile = () => {
             dataToSend.append('DetailedAddress', localData.detailedAddress || '');
             dataToSend.append('Bio', localData.bio); 
             dataToSend.append('SessionPrice', localData.sessionPrice || 0); 
+            if (localData.specializationId) {
+                dataToSend.append('SpecializationId', localData.specializationId);
+            }
 
             if (image) {
                 dataToSend.append('ProfileImage', image); 
@@ -453,14 +475,28 @@ const DoctorProfile = () => {
                             {/* التخصص */}
                             <div className="flex flex-col gap-1.5 text-right">
                                 <label className="text-[#138C9F] font-bold text-sm">التخصص</label>
-                                <input
-                                    type="text"
-                                    placeholder="التخصص"
+                                <select
                                     disabled={!isEdit || loading}
-                                    value={isEdit ? localData.specialization : doctorData.specialization || ''}
-                                    onChange={(e) => setLocalData(prev => ({ ...prev, specialization: e.target.value }))}
-                                    className="py-2.5 px-4 border border-[#C3C6D6] dark:border-gray-700 rounded-xl outline-none text-black dark:text-white bg-white dark:bg-gray-800 focus:border-[#138C9F] disabled:bg-gray-50 dark:disabled:bg-gray-900 disabled:text-gray-500 dark:disabled:text-gray-500"
-                                />
+                                    value={isEdit ? localData.specializationId : (doctorData.specializationId || '')}
+                                    onChange={(e) => {
+                                        const id = e.target.value;
+                                        const spec = specializations.find(s => s.id === id);
+                                        setLocalData(prev => ({
+                                            ...prev,
+                                            specializationId: id,
+                                            specialization: spec ? spec.name : ''
+                                        }));
+                                    }}
+                                    className="py-2.5 px-4 border border-[#C3C6D6] dark:border-gray-700 rounded-xl outline-none text-black dark:text-white bg-white dark:bg-gray-800 focus:border-[#138C9F] disabled:bg-gray-50 dark:disabled:bg-gray-900 disabled:text-gray-500 dark:disabled:text-gray-500 disabled:cursor-not-allowed"
+                                >
+                                    <option value="">اختر التخصص...</option>
+                                    {!doctorData.specializationId && doctorData.specialization && (
+                                        <option value="">{doctorData.specialization} (غير مرتبط بقائمة المنصة)</option>
+                                    )}
+                                    {specializations.map(spec => (
+                                        <option key={spec.id} value={spec.id}>{spec.name}</option>
+                                    ))}
+                                </select>
                             </div>
 
                             {/* اسم العيادة */}
